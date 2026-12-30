@@ -1,0 +1,7 @@
+:root{--panel:#e3c5d2;--plate:#f7ebf0;--ink:#331421;--soft:#67394c;--line:#b98fa1;--on:#fdf6f9}
+h1{max-width:26ch}#lead{font-size:1.1rem}
+.pick{margin-top:1.8rem}.pick button{background:none;color:var(--ink)}.pick button:hover{background:var(--plate)}.pick [aria-pressed=true]{background:var(--ink)!important;color:var(--on)}
+.two{display:grid;gap:1.6rem var(--gap);margin-top:1.6rem}.two>*{min-width:0}.way{padding:1.4rem 1.5rem 1.6rem}.way h2{font-size:1.5rem}.way b.big{display:block;font:3.4rem/1 var(--eng);-webkit-text-stroke:.035em;margin-top:.9rem}.way b.big.bad{color:var(--bad)}.way b.big.ok{color:var(--ok)}
+.way svg{display:block;width:100%;height:auto;margin-top:1.1rem}.way svg text{font:11px B612,Verdana,sans-serif;fill:var(--soft)}.way .bars{fill:var(--bad)}.way .mark{stroke:var(--ink);stroke-dasharray:4 4}.way .base{stroke:var(--line)}
+.text{display:grid;gap:2rem var(--gap);margin-top:3rem}.text>*{min-width:0}.text ol{padding-left:1.2rem;margin:.7rem 0 0}.text li+li{margin-top:.5rem}.text pre{margin-top:.8rem}
+@media(min-width:56rem){.two,.text{grid-template-columns:1fr 1fr}}

@@ -1,0 +1,47 @@
+name: Release, watch, compare
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 3' # every Wednesday
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start a cluster with Argo Rollouts and Prometheus
+        run: |
+          test -z "$(gofmt -l .)" && go vet ./...
+          docker build -q -t shop:demo .
+          kind create cluster --wait 90s
+          kind load docker-image shop:demo
+          kubectl create namespace argo-rollouts
+          kubectl apply -n argo-rollouts --server-side -f https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/install.yaml
+          kubectl apply -f k8s/prometheus.yaml
+          kubectl rollout status -n argo-rollouts deploy/argo-rollouts --timeout=180s
+          kubectl rollout status -n shop deploy/prometheus --timeout=180s
+      - name: Release four versions, with and without the guard
+        run: node demo.mjs
+      - if: failure()
+        run: kubectl get pods -A; kubectl get analysisruns -n shop -o yaml | tail -80
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

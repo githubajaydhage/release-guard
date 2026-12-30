@@ -1,0 +1,24 @@
+# The same shop as most teams run it: Kubernetes swaps pod by pod and only asks whether a pod is up.
+apiVersion: v1
+kind: Service
+metadata: { name: shop, namespace: shop }
+spec: { selector: { app: shop }, ports: [{ port: 80, targetPort: 8080 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop, namespace: shop }
+spec:
+  replicas: 10
+  progressDeadlineSeconds: 30
+  selector: { matchLabels: { app: shop } }
+  template:
+    metadata: { labels: { app: shop } }
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: shop
+          image: docker.io/library/shop:demo
+          imagePullPolicy: Never
+          env: [{ name: VERSION, value: "1" }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 1 }
+          resources: { requests: { cpu: 10m, memory: 16Mi }, limits: { memory: 64Mi } }

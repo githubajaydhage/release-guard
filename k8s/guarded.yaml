@@ -1,0 +1,63 @@
+# The shop with the guard. One pod in ten gets the new version first. It has to prove itself twice before everybody gets it.
+apiVersion: v1
+kind: Service
+metadata: { name: shop, namespace: shop }
+spec: { selector: { app: shop }, ports: [{ port: 80, targetPort: 8080 }] }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata: { name: healthy, namespace: shop }
+spec:
+  args: [{ name: version }]
+  metrics:
+    - name: no-errors
+      initialDelay: 10s
+      interval: 5s
+      count: 5
+      failureLimit: 0 # one bad result is enough to go back
+      successCondition: len(result) > 0 && result[0] < 0.01
+      provider:
+        prometheus:
+          address: http://prometheus.shop:9090
+          query: sum(rate(shop_requests_total{version="{{args.version}}",code="500"}[10s])) / sum(rate(shop_requests_total{version="{{args.version}}"}[10s]))
+    - name: not-slow
+      initialDelay: 10s
+      interval: 5s
+      count: 5
+      failureLimit: 0
+      successCondition: len(result) > 0 && result[0] < 0.05
+      provider:
+        prometheus:
+          address: http://prometheus.shop:9090
+          query: sum(rate(shop_slow_requests_total{version="{{args.version}}"}[10s])) / sum(rate(shop_requests_total{version="{{args.version}}"}[10s]))
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata: { name: shop, namespace: shop }
+spec:
+  replicas: 10
+  progressDeadlineSeconds: 30
+  progressDeadlineAbort: true # a version that does not start is taken back too
+  selector: { matchLabels: { app: shop } }
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 10
+        - analysis: &proof
+            templates: [{ templateName: healthy }]
+            args: [{ name: version, valueFrom: { podTemplateHashValue: Latest } }]
+        - setWeight: 50
+        - analysis: *proof
+  template:
+    metadata: { labels: { app: shop } }
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: shop
+          image: docker.io/library/shop:demo
+          imagePullPolicy: Never
+          env: [{ name: VERSION, value: "1" }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 1 }
+          resources: { requests: { cpu: 10m, memory: 16Mi }, limits: { memory: 64Mi } }
