@@ -17,7 +17,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Start a cluster with Argo Rollouts and Prometheus
+        with:
+          fetch-depth: 0
+      - name: When only the page changed, keep the results of the last test
+        id: last
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet "$BEFORE" HEAD -- . ':!web' ':!README.md' ':!.github' && curl -sf https://githubajaydhage.github.io/release-guard/releases.json -o web/releases.json; then echo page=only >> "$GITHUB_OUTPUT"; fi
+      - if: steps.last.outputs.page != 'only'
+        name: Start a cluster with Argo Rollouts and Prometheus
         run: |
           test -z "$(gofmt -l .)" && go vet ./...
           docker build -q -t shop:demo .
@@ -28,7 +37,8 @@ jobs:
           kubectl apply -f k8s/prometheus.yaml
           kubectl rollout status -n argo-rollouts deploy/argo-rollouts --timeout=180s
           kubectl rollout status -n shop deploy/prometheus --timeout=180s
-      - name: Release four versions, with and without the guard
+      - if: steps.last.outputs.page != 'only'
+        name: Release four versions, with and without the guard
         run: node demo.mjs
       - if: failure()
         run: kubectl get pods -A; kubectl get analysisruns -n shop -o yaml | tail -80

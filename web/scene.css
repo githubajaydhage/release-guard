@@ -1,0 +1,8 @@
+/* The moving picture. Colour carries meaning, shape repeats it: round is fine, square is trouble. */
+.scene{margin-top:2rem;padding:1.3rem 1.5rem 1.4rem}.scene svg{display:block;width:100%;height:auto;margin-top:1.1rem}
+.scene text{font:15px B612,Verdana,sans-serif;fill:var(--ink)}.scene .small{font-size:12.5px;fill:var(--soft)}.scene .big{font:34px "Routed Gothic",sans-serif}.scene .icon{fill:var(--ink)}.scene .way{fill:none;stroke:var(--line);stroke-dasharray:3 5}
+.box rect{fill:var(--panel);stroke:var(--ink);transition:opacity .3s}.box.on rect{stroke:var(--ok);stroke-width:3.5}.box.bad rect{stroke:var(--bad);stroke-width:3.5}.box.gone{opacity:.45}.box.gone rect{fill:none;stroke-dasharray:5 5}.box.plain rect{fill:none}
+.pod rect{fill:var(--ink);transition:fill .3s}.scene .pod text{fill:var(--on);text-anchor:middle;font-size:14px}.pod.new rect{fill:var(--flow)}.pod.bad rect{fill:var(--bad)}.pod.ok rect{fill:var(--ok)}.pod.warn rect{fill:var(--warn)}.pod.gone rect{fill:none;stroke:var(--line);stroke-dasharray:4 4}.scene .pod.gone text{fill:none}
+.dot{fill:var(--flow);stroke:var(--plate);stroke-width:1.5}.dot.ok{fill:var(--ok)}.dot.bad{fill:var(--bad)}.dot.ask{fill:var(--ink)}
+.scene .say{font-size:1.08rem;min-height:4.7em;max-width:74ch;margin-top:1rem}.scene [aria-pressed=true]{background:var(--ink)!important;color:var(--on)}
+@media(max-width:44rem){.scene{padding:1.1rem 1rem}.scene .row button{padding:.5rem .7rem;font-size:.95rem}.scene .say{min-height:8em}}
