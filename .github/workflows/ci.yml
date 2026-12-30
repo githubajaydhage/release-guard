@@ -42,6 +42,13 @@ jobs:
         run: node demo.mjs
       - if: failure()
         run: kubectl get pods -A; kubectl get analysisruns -n shop -o yaml | tail -80
+      - name: Take the picture that shows up next to a shared link
+        continue-on-error: true # a missing picture must not stop the page
+        working-directory: web
+        run: |
+          python3 -m http.server 8137 > /dev/null 2>&1 &
+          sleep 1
+          timeout 60 google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=4000 --window-size=800,420 --force-device-scale-factor=1.5 --screenshot=share.png http://localhost:8137/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web
