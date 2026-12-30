@@ -16,6 +16,8 @@ spec:
       count: 5
       failureLimit: 0 # one bad result is enough to go back
       successCondition: len(result) > 0 && result[0] < 0.01
+      failureCondition: len(result) > 0 && result[0] >= 0.01
+      inconclusiveLimit: 2 # no numbers is not good news: after that, the release waits for a person
       provider:
         prometheus:
           address: http://prometheus.shop:9090
@@ -26,6 +28,8 @@ spec:
       count: 5
       failureLimit: 0
       successCondition: len(result) > 0 && result[0] < 0.05
+      failureCondition: len(result) > 0 && result[0] >= 0.05
+      inconclusiveLimit: 2
       provider:
         prometheus:
           address: http://prometheus.shop:9090
@@ -59,5 +63,6 @@ spec:
           image: docker.io/library/shop:demo
           imagePullPolicy: Never
           env: [{ name: VERSION, value: "1" }]
+          ports: [{ containerPort: 8080 }] # Prometheus looks for it here
           readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 1 }
           resources: { requests: { cpu: 10m, memory: 16Mi }, limits: { memory: 64Mi } }

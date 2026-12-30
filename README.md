@@ -11,7 +11,7 @@ To show what that is worth, four versions of a small shop go live on a real clus
 `k8s/guarded.yaml` is all of it:
 
 1. One pod in ten gets the new version.
-2. For half a minute, Prometheus counts errors and slow answers of the new version only. One bad result is enough to go back.
+2. For half a minute, Prometheus counts errors and slow answers of the new version only. One bad result is enough to go back. If there are no numbers to look at, the guard does not guess: the release waits for a person.
 3. If it is healthy, half of the pods follow and the question is asked again. Then everybody gets it.
 4. A version that does not start within 30 seconds is taken back too.
 

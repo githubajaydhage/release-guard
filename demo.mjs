@@ -1,12 +1,12 @@
 // Releases four versions of a shop, once as usual and once with the guard, while 50 visitors a second come in.
-// Usage: node demo.mjs (needs a cluster you can throw away, with the image shop:demo loaded)
+// Usage: node demo.mjs, or node demo.mjs errors good for some of them (needs a cluster you can throw away, with the image shop:demo loaded)
 import { spawn, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-const SECONDS = 120, AT = 10, RELEASES = [
-  { id: 'errors', title: 'One request in five fails', set: ['ERRORS=20'] },
-  { id: 'slow', title: 'Every page takes 0.7 seconds longer', set: ['SLOW=700'] },
-  { id: 'crash', title: 'The new version does not start', set: ['CRASH=1'] },
-  { id: 'good', title: 'The new version is fine', set: ['VERSION=2'] }];
+const SECONDS = 130, AT = 10, RELEASES = [
+  { id: 'errors', title: 'One request in five fails', set: ['ERRORS=20'], why: /no-errors/ },
+  { id: 'slow', title: 'Every page takes 0.7 seconds longer', set: ['SLOW=700'], why: /not-slow/ },
+  { id: 'crash', title: 'The new version does not start', set: ['CRASH=1'], why: /timed out progressing/ },
+  { id: 'good', title: 'The new version is fine', set: ['VERSION=2'] }].filter(r => process.argv.length < 3 || process.argv.includes(r.id));
 const sleep = ms => new Promise(r => setTimeout(r, ms)), file = name => new URL(`k8s/${name}.yaml`, import.meta.url).pathname;
 const k = (args, input) => { const r = spawnSync('kubectl', args, { input, encoding: 'utf8', maxBuffer: 1e9 }); if (r.status !== 0) throw new Error(`kubectl ${args.join(' ')}: ${r.stderr.slice(0, 600)}`); return r.stdout.trim(); };
 const KIND = { plain: 'deployment', guarded: 'rollouts.argoproj.io' };
@@ -40,6 +40,6 @@ async function release(way, set) {
 const releases = [];
 for (const r of RELEASES) releases.push({ id: r.id, title: r.title, plain: await release('plain', r.set), guarded: await release('guarded', r.set) });
 writeFileSync(new URL('web/releases.json', import.meta.url), JSON.stringify({ date: new Date().toISOString().slice(0, 10), kubernetes: JSON.parse(k(['version', '-o', 'json'])).serverVersion.gitVersion, at: AT, seconds: SECONDS, releases }) + '\n');
-// The guard has to stop the bad versions, and must not stand in the way of a good one
-const by = id => releases.find(r => r.id === id), wrong = [by('errors').guarded.ended?.how !== 'back' && 'errors', by('slow').guarded.ended?.how !== 'back' && 'slow', by('crash').guarded.ended?.how !== 'back' && 'crash', by('good').guarded.ended?.how !== 'everywhere' && 'good'].filter(Boolean);
+// The guard has to stop the bad versions for the right reason, and must not stand in the way of a good one
+const wrong = releases.filter((r, i) => { const { how, why } = r.guarded.ended || {}, bad = RELEASES[i].why; return bad ? how !== 'back' || !bad.test(why) : how !== 'everywhere'; }).map(r => r.id);
 if (wrong.length) { console.error('The guard decided wrongly:', wrong.join(', ')); process.exit(1); }

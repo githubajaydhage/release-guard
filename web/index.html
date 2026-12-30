@@ -7,7 +7,7 @@
 <p id="lead">Four versions of a shop go live on a real cluster while 50 visitors a second come in: once as most teams do it, once with a guard. Choose a release and compare what visitors noticed.</p>
 <div class="row pick" id="pick" role="group" aria-label="Releases"></div>
 <div class="two" id="ways" aria-live="polite"></div>
-<div class="text"><section><h2>What the guard does</h2><ol><li>One pod in ten gets the new version. Everybody else stays on the old one.</li><li>For half a minute, Prometheus counts errors and slow answers of the new version only.</li><li>If it is healthy, half of the pods follow, and the question is asked again.</li><li>If not, the new version is gone within seconds. Nobody has to be awake.</li></ol></section>
+<div class="text"><section><h2>What the guard does</h2><ol><li>One pod in ten gets the new version. Everybody else stays on the old one.</li><li>For half a minute, Prometheus counts errors and slow answers of the new version only.</li><li>If it is healthy, half of the pods follow, and the question is asked again.</li><li>If not, the new version is gone within seconds. Nobody has to be awake.</li><li>If there are no numbers to look at, it does not guess. The release waits for a person.</li></ol></section>
 <section><h2>Use it</h2><p>The rules are in one file. Change what “healthy” means for you: errors, waiting time, orders per minute.</p><pre>git clone https://github.com/githubajaydhage/release-guard
 cat release-guard/k8s/guarded.yaml</pre><p>Built with Argo Rollouts and Prometheus.</p></section></div></main>
 <footer><p id="made"></p></footer></body></html>
