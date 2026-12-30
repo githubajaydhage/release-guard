@@ -6,6 +6,41 @@ Many outages start with a release. This setup gives a new version to one pod in 
 
 To show what that is worth, four versions of a small shop go live on a real cluster while 50 visitors a second come in: one with errors, one that is slow, one that does not start, and a good one. Each is released twice, once as a normal Kubernetes deployment and once with the guard. The page compares how many visitors noticed.
 
+## Architecture
+
+A new version has to prove itself on one pod in ten. Argo Rollouts asks Prometheus, and takes the version back by itself when the numbers are bad. On the page you can click through the same map, with the code behind every part: https://githubajaydhage.github.io/release-guard/#architecture
+
+```mermaid
+flowchart LR
+  dev["Developer"]
+  rollout["Argo Rollouts"]
+  check["Check"]
+  visitor["Visitors"]
+  service["Service"]
+  old["Old version"]
+  prom["Prometheus"]
+  new["New version"]
+  dev --> rollout
+  rollout --> check
+  rollout --> old
+  visitor --> service
+  service --> old
+  service --> new
+  check --> prom
+  prom --> old
+  prom --> new
+```
+
+**Follow a bad release, step by step**
+
+1. A new version goes out. One request in five will fail, but nobody knows that yet.
+2. One pod gets it. The other nine stay as they are.
+3. About one visitor in ten meets the new version, and one in five of those gets an error.
+4. Prometheus counts the errors, only for the new version.
+5. After ten seconds the check asks for the first time. More than 1% errors is too much.
+6. The check failed. The new pod is removed, and an old one takes its place.
+7. Everybody gets the old version again. The developer can look for the reason without hurry.
+
 ## How it works
 
 `k8s/guarded.yaml` is all of it:
